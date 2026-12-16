@@ -1,0 +1,1 @@
+export function GET(){return new Response('User-agent: *\nAllow: /\nDisallow: /_emdash/\nSitemap: https://humidifier.napoblog.com/sitemap.xml\n',{headers:{'Content-Type':'text/plain'}})}

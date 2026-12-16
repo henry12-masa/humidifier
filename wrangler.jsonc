@@ -1,0 +1,39 @@
+{
+  "name": "humidifier-curation",
+  "main": "./src/worker.ts",
+  "compatibility_date": "2026-10-26",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "routes": [
+    {
+      "pattern": "humidifier.napoblog.com",
+      "custom_domain": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "humidifier-curation",
+      "database_id": "204fdd1b-6562-4937-ba9d-afe4856752cf"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "humidifier-curation-media"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SESSION",
+      "id": "705bf4319ed04a98890d0faccc3fcb2a"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  }
+}

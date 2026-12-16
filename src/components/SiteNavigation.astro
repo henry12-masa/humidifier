@@ -1,0 +1,22 @@
+---
+interface Props {title:string;logo?:{url?:string;alt?:string|null}|null;loggedIn?:boolean}
+const {title,logo,loggedIn}=Astro.props;
+const path=Astro.url.pathname.replace(/\/$/,'')||'/';
+const primary=[['/humidifiers','加湿器を探す'],['/compare','比較する'],['/journal','選び方を読む'],['/tools','電気代を試算']];
+const groups=[{title:'探す・比べる',items:[['/humidifiers','加湿器一覧'],['/match','条件から候補を絞る'],['/makers','メーカーから探す'],['/compare','比較表'],['/tools','電気代・水量の試算']]},{title:'知る・確かめる',items:[['/guide','初めての選び方'],['/journal','読みもの一覧'],['/methods','加湿方式のガイド'],['/faq','よくある質問'],['/glossary','用語集'],['/sources','出典と収録範囲'],['/data-quality','仕様の掲載状況']]}];
+const current=(url:string)=>path===url?'page':path.startsWith(url+'/')?'true':undefined;
+---
+<header class="site-header usable-header"><div class="frame usable-header__inner">
+<a href="/" class="brand">{logo?.url?<img src={logo.url} alt={logo.alt||title} class="brand__logo"/>:<><span class="brand__mark" aria-hidden="true">潤</span><span class="brand__name">{title}</span></>}</a>
+<nav class="primary-nav" aria-label="メインナビゲーション"><ul>{primary.map(([url,label])=><li><a href={url} aria-current={current(url)}>{label}{url==='/compare'&&<span class="nav-compare-count" data-nav-compare-count aria-label="比較候補数" hidden>0</span>}</a></li>)}</ul></nav>
+<details class="site-menu" data-site-menu><summary aria-label="サイトメニュー"><span class="menu-icon" aria-hidden="true">☰</span><span>メニュー</span></summary><div class="site-menu__panel"><form action="/humidifiers#results" role="search" class="menu-search"><label for="menu-search">型番・メーカーを検索</label><div><input id="menu-search" name="q" type="search" placeholder="例：象印 EE-MC20"/><button class="btn" type="submit">検索</button></div></form><nav class="menu-groups" aria-label="すべてのページ">{groups.map(g=><div><p class="eyebrow">{g.title}</p><ul>{g.items.map(([url,label])=><li><a href={url} aria-current={current(url)}>{label}<span aria-hidden="true">→</span></a></li>)}</ul></div>)}</nav>{loggedIn&&<a class="small" href="/_emdash/admin">管理画面 →</a>}</div></details>
+</div></header>
+<script>
+const menu=document.querySelector<HTMLDetailsElement>('[data-site-menu]');
+if(menu){
+const toggle=menu.querySelector('summary');
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&menu.open){menu.open=false;toggle?.focus();}if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();menu.open=true;menu.querySelector<HTMLInputElement>('input')?.focus();}});
+document.addEventListener('pointerdown',event=>{if(menu.open&&event.target instanceof Node&&!menu.contains(event.target))menu.open=false;});
+document.addEventListener('focusin',event=>{if(menu.open&&event.target instanceof Node&&!menu.contains(event.target))menu.open=false;});
+}
+</script>

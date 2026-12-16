@@ -1,0 +1,4 @@
+---
+import Base from '../../layouts/Base.astro';import {methodGuides} from '../../data/reading';import {getProducts} from '../../utils/products';const products=await getProducts();
+---
+<Base title="4つの加湿方式ガイド"><header class="band intro"><div class="frame"><p class="eyebrow">METHOD GUIDES</p><h1 class="intro__title">仕組みから、選び方へ。</h1><p class="hero-lead">方式の特徴を理解して、運転条件と日々の手入れを比べる。</p></div></header><section class="band section"><div class="frame reading-grid">{methodGuides.map(m=><a class="reading-card" href={'/methods/'+m.slug}><p class="eyebrow">{products.filter(p=>p.method===m.name).length} MODELS</p><h2>{m.name} →</h2><p>{m.intro}</p></a>)}</div></section></Base>

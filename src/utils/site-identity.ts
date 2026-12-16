@@ -1,0 +1,1 @@
+export function resolveBlogSiteIdentity(settings?:{title?:string;tagline?:string;logo?:{url?:string;alt?:string}}){return {siteTitle:settings?.title??'うるおいを選ぶ',siteTagline:settings?.tagline??'方式から、部屋から、暮らしに合う一台へ。',siteLogo:settings?.logo?.url?settings.logo:null}}

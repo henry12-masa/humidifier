@@ -1,0 +1,5 @@
+---
+import type {ReadingArticle} from '../data/reading';
+const {items}=Astro.props as {items:ReadingArticle[]};
+---
+<div class="reading-grid">{items.map(a=><a class="reading-card" href={'/journal/'+a.slug}><span class="eyebrow">{a.category}</span><h3>{a.title} <span aria-hidden="true">↗</span></h3><p>{a.lede}</p><span class="small">3つの視点と確認リスト →</span></a>)}</div>

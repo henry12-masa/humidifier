@@ -1,0 +1,17 @@
+---
+import type {Product} from '../utils/products';
+const {products,ids,prefix='candidate'}=Astro.props as {products:Product[];ids:string[];prefix?:string};
+const makers=[...new Set(products.map(p=>p.maker))].sort((a,b)=>a.localeCompare(b,'ja'));
+const keywords=(p:Product)=>(p.maker+' '+p.title+' '+p.method).normalize('NFKC').toLowerCase().replace(/[\sー−‐-]/g,'');
+---
+<div class="product-picker" data-product-picker><div class="picker-search" data-picker-search hidden><label for={prefix+'-query'}>候補の選択肢を検索</label><input id={prefix+'-query'} type="search" placeholder="例：象印 EE ／ ダイニチ" data-picker-query aria-describedby={prefix+'-status'}/><p id={prefix+'-status'} class="small muted" data-picker-status role="status" aria-live="polite">型番・メーカー・方式で絞れます。選択中の機種は残ります。</p></div><div class="compare-select">{[0,1,2].map(n=><label for={prefix+'-'+n}>候補 {n+1}<select id={prefix+'-'+n} name="pick" data-picker-slot><option value="">選択しない</option>{makers.map(m=><optgroup label={m}>{products.filter(p=>p.maker===m).map(p=><option value={p.slug} data-keywords={keywords(p)} selected={ids[n]===p.slug}>{p.maker} {p.title}</option>)}</optgroup>)}</select></label>)}</div></div>
+<script>
+for(const picker of document.querySelectorAll<HTMLElement>('[data-product-picker]')){
+ const search=picker.querySelector<HTMLElement>('[data-picker-search]');const input=picker.querySelector<HTMLInputElement>('[data-picker-query]');const status=picker.querySelector<HTMLElement>('[data-picker-status]');const slots=[...picker.querySelectorAll<HTMLSelectElement>('[data-picker-slot]')];
+ if(!search||!input||!status)continue;search.hidden=false;
+ const filter=()=>{const terms=input.value.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean).map(t=>t.replace(/[ー−‐-]/g,''));let count=0;
+ slots.forEach((select,index)=>{let matches=0;for(const option of select.querySelectorAll<HTMLOptionElement>('option[data-keywords]')){const match=terms.every(t=>(option.dataset.keywords??'').includes(t));option.hidden=!match&&!option.selected;if(match)matches++;}for(const group of select.querySelectorAll<HTMLOptGroupElement>('optgroup'))group.hidden=![...group.querySelectorAll('option')].some(option=>!option.hidden);if(index===0)count=matches;});
+ status.textContent=(terms.length?count+'機種が検索に一致。':'すべての機種を表示。')+'選択中の機種は残ります。候補を選び、下のボタンで更新してください。';};
+ input.addEventListener('input',filter);for(const select of slots)select.addEventListener('change',filter);
+}
+</script>

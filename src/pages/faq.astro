@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';import {faqs} from '../data/faq';const q=Astro.url.searchParams.get('q')?.trim()??'';const items=faqs.filter(f=>f.join(' ').includes(q));
+---
+<Base title="加湿器のよくある質問24問"><header class="band intro"><div class="frame"><p class="eyebrow">QUESTIONS & ANSWERS</p><h1 class="intro__title">気になったことから、ひとつずつ。</h1><p class="hero-lead">選び方・給水・お手入れ・データの読み方。24の質問から関連する解説に進めます。</p><form action="/faq" class="knowledge-search"><label for="faq-q">質問を検索</label><input id="faq-q" name="q" value={q} placeholder="タンク、Amazon、電気代…"/><button class="btn">探す</button></form></div></header><section class="band section"><div class="frame"><p>{items.length}件の質問</p><div class="faq-actions" data-faq-actions hidden><button type="button" data-faq-open>すべて開く</button><button type="button" data-faq-close>すべて閉じる</button></div><div class="faq-list">{items.map(([question,answer,url,label])=><details><summary>{question}</summary><p>{answer}</p><a href={url}>{label} →</a></details>)}</div>{!items.length&&<a href="/faq">すべての質問を見る →</a>}<div class="knowledge-links"><a href="/journal">読みもの一覧 →</a><a href="/glossary">用語集 →</a></div></div></section></Base>
+<script>
+const actions=document.querySelector<HTMLElement>('[data-faq-actions]');
+if(actions){actions.hidden=false;const entries=[...document.querySelectorAll<HTMLDetailsElement>('.faq-list details')];actions.querySelector('[data-faq-open]')?.addEventListener('click',()=>entries.forEach(item=>item.open=true));actions.querySelector('[data-faq-close]')?.addEventListener('click',()=>entries.forEach(item=>item.open=false));}
+</script>

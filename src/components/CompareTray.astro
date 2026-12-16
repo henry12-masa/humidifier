@@ -1,0 +1,47 @@
+---
+import {getProducts} from '../utils/products';
+const products=await getProducts();
+---
+<aside class="compare-tray" aria-label="比較候補" data-compare-tray data-products={JSON.stringify(products.map(({slug,title,maker})=>({slug,title,maker})))} hidden>
+  <div class="tray-heading"><span class="eyebrow">YOUR SHORTLIST</span><strong>比較候補 <span data-compare-count>0</span><small> / 3</small></strong></div>
+  <button class="tray-toggle" type="button" data-compare-toggle aria-expanded="true" aria-controls="comparison-items">候補をたたむ</button><div class="tray-items" id="comparison-items" role="list" aria-label="比較候補。狭い画面では横にスクロールできます" data-compare-items></div>
+  <div class="tray-actions"><a class="btn" data-compare-open href="/compare">比較する →</a><button type="button" data-compare-clear>すべて解除</button></div>
+</aside>
+<p class="compare-feedback" role="status" aria-live="polite" data-compare-feedback></p>
+<script>
+const tray=document.querySelector<HTMLElement>('[data-compare-tray]');
+if(tray){
+ const products=JSON.parse(tray.dataset.products??'[]') as {slug:string;title:string;maker:string}[];
+ const key='uruoi-comparison-v1';let ids:string[]=[];
+ const clean=(value:unknown)=>Array.isArray(value)?[...new Set(value.filter((id):id is string=>typeof id==='string'&&products.some(p=>p.slug===id)))].slice(0,3):[];
+ try{ids=clean(JSON.parse(localStorage.getItem(key)??'[]'));}catch{}
+ const current=document.querySelector<HTMLElement>('[data-compare-current]');
+ if(current?.dataset.compareExplicit==='true')try{ids=clean(JSON.parse(current.dataset.compareCurrent??'[]'));}catch{}
+ const feedback=document.querySelector<HTMLElement>('[data-compare-feedback]');
+ const toggle=tray.querySelector<HTMLButtonElement>('[data-compare-toggle]');let compact=false;
+ const measure=()=>{const height=tray.hidden?0:(tray.getBoundingClientRect?.().height??0);document.documentElement?.style.setProperty('--comparison-height',height+'px');};
+ if(typeof ResizeObserver!=='undefined')new ResizeObserver(measure).observe(tray);
+ const refreshSize=()=>{if(typeof requestAnimationFrame==='function')requestAnimationFrame(measure);else measure();};
+ for(const link of document.querySelectorAll('a[href="/compare"]'))link.setAttribute('data-compare-nav','');
+ let timer:ReturnType<typeof setTimeout>;
+ const announce=(text:string)=>{if(feedback){feedback.textContent=text;feedback.classList.add('is-visible');clearTimeout(timer);timer=setTimeout(()=>feedback.classList.remove('is-visible'),3500);}};
+ const render=()=>{
+  try{localStorage.setItem(key,JSON.stringify(ids));}catch{}
+  tray.hidden=ids.length===0||!!current;document.body.classList.toggle('has-comparison',!tray.hidden);
+  for(const badge of document.querySelectorAll<HTMLElement>('[data-nav-compare-count]')){badge.textContent=String(ids.length);badge.hidden=ids.length===0;}
+  tray.dataset.compact=String(compact);if(toggle){toggle.textContent=compact?'候補を表示':'候補をたたむ';toggle.setAttribute('aria-expanded',String(!compact));}
+  tray.querySelector('[data-compare-count]')!.textContent=String(ids.length);
+  const items=tray.querySelector<HTMLElement>('[data-compare-items]')!;items.hidden=compact;items.replaceChildren();
+  for(const id of ids){const p=products.find(p=>p.slug===id)!;const item=document.createElement('span');item.className='tray-item';item.setAttribute('role','listitem');const name=document.createElement('span');name.textContent=p.title;const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label',p.title+'を比較候補から外す');remove.addEventListener('click',()=>{ids=ids.filter(x=>x!==id);render();announce(p.title+'を候補から外しました');});item.append(name,remove);items.append(item);}
+  for(const button of document.querySelectorAll<HTMLAnchorElement>('[data-compare-add]')){const selected=ids.includes(button.dataset.compareAdd??'');button.dataset.selected=String(selected);button.setAttribute('aria-pressed',String(selected));button.textContent=selected?'候補に追加済み ✓':'比較候補に追加 ＋';}
+  for(const link of document.querySelectorAll<HTMLAnchorElement>('[data-compare-nav], [data-compare-open]'))link.href=ids.length?'/compare?ids='+ids.join(','):'/compare';
+  refreshSize();
+ };
+ for(const button of document.querySelectorAll<HTMLAnchorElement>('[data-compare-add]'))button.addEventListener('click',event=>{if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;event.preventDefault();const id=button.dataset.compareAdd!;const p=products.find(p=>p.slug===id);if(!p)return;if(ids.includes(id)){ids=ids.filter(x=>x!==id);render();announce(p.title+'を候補から外しました');return;}if(ids.length===3){announce('比較候補は3機種までです。候補を1つ外してから追加してください。');return;}ids.push(id);render();announce(p.title+'を比較候補に追加しました');});
+ toggle?.addEventListener('click',()=>{compact=!compact;render();});
+ tray.querySelector('[data-compare-clear]')?.addEventListener('click',()=>{ids=[];render();announce('比較候補をすべて解除しました');});
+ for(const button of document.querySelectorAll<HTMLAnchorElement>('[data-compare-add]'))button.addEventListener('keydown',event=>{if(event.key===' '){event.preventDefault();button.click();}});
+ window.addEventListener('storage',event=>{if(event.key===key){try{ids=clean(JSON.parse(event.newValue??'[]'));render();}catch{}}});
+ render();
+}
+</script>

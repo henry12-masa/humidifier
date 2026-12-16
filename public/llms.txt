@@ -1,0 +1,31 @@
+# うるおいを選ぶ
+
+> 19メーカーの加湿器を型番・加湿方式・部屋の広さから検索できるサイト。メーカー公式の仕様を比較し、電気代や給水の目安を自分の条件で試算できます。
+
+- 公開URL: https://humidifier.napoblog.com/
+- 運営: [ナポブログ](https://napoblog.com/)
+
+## 主なページ
+
+- [トップ](https://humidifier.napoblog.com/)
+- [加湿器を探す](https://humidifier.napoblog.com/humidifiers)
+- [条件から候補を絞る](https://humidifier.napoblog.com/match)
+- [メーカーから探す](https://humidifier.napoblog.com/makers)
+- [比較表](https://humidifier.napoblog.com/compare)
+- [電気代・水量の試算](https://humidifier.napoblog.com/tools)
+- [初めての選び方](https://humidifier.napoblog.com/guide)
+- [加湿方式のガイド](https://humidifier.napoblog.com/methods)
+- [よくある質問](https://humidifier.napoblog.com/faq)
+- [用語集](https://humidifier.napoblog.com/glossary)
+- [読みもの](https://humidifier.napoblog.com/journal)
+- [出典と収録範囲](https://humidifier.napoblog.com/sources)
+- [仕様の掲載状況](https://humidifier.napoblog.com/data-quality)
+
+## 機械可読データ
+
+- [サイトマップ](https://humidifier.napoblog.com/sitemap.xml)
+- [RSSフィード](https://humidifier.napoblog.com/rss.xml)
+
+最終更新: 2026-12-15
+
+<!-- aio-generated -->

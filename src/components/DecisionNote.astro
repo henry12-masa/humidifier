@@ -1,0 +1,14 @@
+---
+const {slug,title}=Astro.props as {slug:string;title:string};
+const checks=['設置寸法・周囲に必要な空間を公式資料で確認','給水場所から設置場所までの動線を確認','洗う部品・洗浄方法・交換部品を公式資料で確認','購入先の型番・付属品・保証条件を確認'];
+---
+<section class="decision-note no-print" data-decision-note data-slug={slug}><p class="eyebrow">MY DECISION NOTE</p><h2>この一台を選ぶ前に。</h2><p class="small muted">{title}の検討メモ。内容はこのブラウザに保存されます。サーバーへ送信しません。</p><div class="decision-checks">{checks.map((text,i)=><label><input type="checkbox" data-note-check={i}/><span>{text}</span></label>)}</div><label class="note-label">自分の暮らしで確認したいこと<textarea maxlength="2000" rows="4" placeholder="例：水道から寝室へ、満水のタンクを運べるか。交換部品の費用も確認する。" data-note-text></textarea></label><div class="note-actions"><button type="button" data-note-save>メモを保存</button><button type="button" data-note-clear>このメモを削除</button><span role="status" aria-live="polite" data-note-status></span></div></section>
+<script>
+for(const panel of document.querySelectorAll<HTMLElement>('[data-decision-note]')){
+ const key='uruoi-note-v1:'+panel.dataset.slug;const text=panel.querySelector<HTMLTextAreaElement>('[data-note-text]')!;const checks=[...panel.querySelectorAll<HTMLInputElement>('[data-note-check]')];const status=panel.querySelector<HTMLElement>('[data-note-status]')!;
+ try{const saved=JSON.parse(localStorage.getItem(key)??'null');if(saved&&typeof saved.text==='string'){text.value=saved.text.slice(0,2000);checks.forEach((box,i)=>box.checked=Array.isArray(saved.checks)&&saved.checks[i]===true);status.textContent='保存したメモを表示しています';}}catch{}
+ panel.querySelector('[data-note-save]')?.addEventListener('click',()=>{try{localStorage.setItem(key,JSON.stringify({text:text.value.slice(0,2000),checks:checks.map(box=>box.checked),updated:new Date().toISOString()}));status.textContent='このブラウザに保存しました';}catch{status.textContent='保存できませんでした。入力内容を別途控えてください。';}});
+ panel.querySelector('[data-note-clear]')?.addEventListener('click',()=>{try{localStorage.removeItem(key);text.value='';checks.forEach(box=>box.checked=false);status.textContent='この機種のメモを削除しました';}catch{status.textContent='削除できませんでした';}});
+ text.addEventListener('input',()=>status.textContent='未保存の変更があります');checks.forEach(box=>box.addEventListener('change',()=>status.textContent='未保存の変更があります'));
+}
+</script>

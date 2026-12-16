@@ -1,0 +1,4 @@
+---
+import Base from '../layouts/Base.astro';import {getProducts} from '../utils/products';import {makerGuides} from '../data/makers';const products=await getProducts();
+---
+<Base title="19メーカーの加湿器ガイド"><header class="band intro"><div class="frame"><p class="eyebrow">MAKER INDEX</p><h1 class="intro__title">つくり手から、たどる。</h1><p class="hero-lead">メーカー別の収録機種、方式の内訳、仕様の掲載状況、公式の確認先をまとめました。</p></div></header><section class="band section"><div class="frame purpose-grid">{makerGuides.map((m,i)=><a class="purpose" href={'/makers/'+m.slug}><p class="eyebrow">{String(i+1).padStart(2,'0')} / {products.filter(p=>p.maker===m.name).length} MODELS</p><h2>{m.name} →</h2><p>{[...new Set(products.filter(p=>p.maker===m.name).map(p=>p.method))].join(' / ')}</p><span class="small">機種と公式情報のガイド</span></a>)}</div></section></Base>

@@ -1,0 +1,15 @@
+---
+import ProductPicker from './ProductPicker.astro';import {getProducts} from '../utils/products';
+import {bounded,electricity,theoreticalHours,litresPerDay,displayNumber} from '../utils/planning';
+import ShareActions from './ShareActions.astro';
+const products=await getProducts();
+const params=Astro.url.searchParams;const requested=params.has('pick')?params.getAll('pick'):(params.get('ids')??'ee-dg50,hd-n526,fe-kx05d').split(',');const ids=[...new Set(requested)].filter(id=>products.some(p=>p.slug===id)).slice(0,3);const selected=ids.map(id=>products.find(p=>p.slug===id)!);
+const hours=bounded(params.get('hours'),8,0,24);const days=bounded(params.get('days'),30,1,366);const rate=bounded(params.get('rate'),31,0,1000);
+const rows=[['メーカー','型番','掲載電力(W)','1日使用時間(h)','日数','単価(円/kWh)','電気代試算(円)','タンク÷掲載加湿量(h)','1日の水量計算(L)','公式出典'],...selected.map(p=>[p.maker,p.title,p.watts??'未確認',hours,days,rate,electricity(p.watts,hours,days,rate)?.toFixed(2)??'未確認',theoreticalHours(p)?.toFixed(2)??'未確認',litresPerDay(p.output,hours)?.toFixed(2)??'未確認',p.source])];
+---
+<form class="planner-form no-print" action="/tools"><ProductPicker products={products} ids={ids} prefix="planner"/><div class="planner-inputs"><label>1日の使用時間<input type="number" name="hours" value={hours} min="0" max="24" step="0.5" required/><span>時間 / 日</span></label><label>試算する日数<input type="number" name="days" value={days} min="1" max="366" step="1" required/><span>日</span></label><label>電気料金の単価<input type="number" name="rate" value={rate} min="0" max="1000" step="0.01" required/><span>円 / kWh</span></label><button class="btn" type="submit">この条件で試算する →</button></div></form>
+
+<p class="small muted">入力条件：1日{hours}時間 × {days}日、単価{rate}円/kWh。初期単価31円は試算用の入力例です。契約の単価に変更してください。</p>
+{selected.length?<div class="planning-grid">{selected.map(p=><article class="planning-card"><p class="eyebrow">{p.maker}</p><h2><a href={'/humidifiers/'+p.slug}>{p.title} ↗</a></h2><dl><div><dt>{days}日間の電気代試算</dt><dd>{displayNumber(electricity(p.watts,hours,days,rate),0)}{p.watts!=null&&<small> 円</small>}</dd></div><div><dt>タンク ÷ 掲載加湿量</dt><dd>{displayNumber(theoreticalHours(p))}{theoreticalHours(p)!=null&&<small> 時間</small>}</dd></div><div><dt>{hours}時間の水量計算</dt><dd>{displayNumber(litresPerDay(p.output,hours))}{p.output!=null&&<small> L</small>}</dd></div></dl><p class="small muted">掲載電力：{p.watts??'未確認'}{p.watts!=null?'W':''}<br/>{p.note}</p><a class="small" href={p.source} target="_blank" rel="noopener noreferrer">計算に使った仕様の出典 ↗</a></article>)}</div>:<div class="empty">試算する機種を選択してください。</div>}
+<div class="notice"><h2>実際の運転時間・請求額を保証するものではありません。</h2><p>電気代＝掲載電力(W) ÷ 1,000 × 使用時間 × 日数 × 単価。電力はその値で連続運転する仮定です。湯沸かし立ち上げ、運転の自動調整、待機電力、基本料金などは別途です。</p><p>タンク÷掲載加湿量＝容量(L) × 1,000 ÷ 加湿量(mL/h)。使用できる水の残量や自動停止、運転モードなどを含まない机上値です。加湿量は機種ごとに掲載モードが異なるため、公式の連続加湿時間も確認してください。水量計算も同じ加湿量で連続運転する仮定です。</p></div>
+<ShareActions rows={rows} filename="uruoi-simulation.csv"/>

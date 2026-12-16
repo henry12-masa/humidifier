@@ -1,0 +1,1 @@
+export function GET(){return new Response('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>うるおいを選ぶ</title><link>https://humidifier.napoblog.com</link><description>加湿器の案内帖</description></channel></rss>',{headers:{'Content-Type':'application/xml'}})}

@@ -1,0 +1,5 @@
+---
+import {fmt,amazonUrl,type Product} from '../utils/products';
+const {products}=Astro.props as {products:Product[]};
+---
+<div class="table-wrap catalog-table" role="region" aria-label="加湿器の仕様一覧・横スクロールできます" tabindex="0"><table><caption class="sr-only">検索結果の加湿器仕様一覧。未確認の項目は未確認と表示します。</caption><thead><tr>{['メーカー・型番','方式','加湿量','木造和室','プレハブ洋室','タンク','比較・購入先'].map(t=><th scope="col">{t}</th>)}</tr></thead><tbody>{products.map(p=><tr><th scope="row"><small class="compare-maker">{p.maker}</small><a href={'/humidifiers/'+p.slug}>{p.title} ↗</a></th><td>{p.method}</td><td>{fmt(p.output,' mL/h')}</td><td>{p.areaBasis==='manufacturer'?'独自目安':fmt(p.wood,' 畳まで')}</td><td>{p.areaBasis==='manufacturer'?`独自目安 ${fmt(p.room,' 畳')}`:fmt(p.room,' 畳まで')}</td><td>{fmt(p.tank,' L')}</td><td><a role="button" aria-pressed="false" data-compare-add={p.slug} href={'/compare?ids='+p.slug}>比較候補に追加 ＋</a><a class="table-amazon" href={amazonUrl(p)} target="_blank" rel="noopener noreferrer">Amazonで型番検索 ↗</a></td></tr>)}</tbody></table></div>

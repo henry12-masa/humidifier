@@ -1,0 +1,16 @@
+---
+interface Props{rows?:unknown[][];filename?:string}
+const {rows,filename='uruoi-comparison.csv'}=Astro.props;
+const shareUrl=new URL(Astro.url.pathname,'https://humidifier.napoblog.com');
+for(const [key,value] of Astro.url.searchParams)if(['ids','pick','rate','hours','days','structure','room','method','minHours','maxWatts','priority','q','tank','view','sort','details','generation','missing'].includes(key))shareUrl.searchParams.append(key,value);
+---
+<div class="share-actions no-print" data-share-actions data-url={shareUrl.href} data-rows={rows?JSON.stringify(rows):undefined} data-filename={filename}><button type="button" data-copy-url>この条件のURLをコピー</button>{rows&&<button type="button" data-download-csv>比較データをCSV保存</button>}<button type="button" data-print>印刷・PDF保存</button><span role="status" aria-live="polite" data-share-status></span><input class="share-fallback" aria-label="共有用URL" type="text" readonly value={shareUrl.href} hidden/></div>
+<script>
+import {csvText} from '../utils/planning';
+for(const panel of document.querySelectorAll<HTMLElement>('[data-share-actions]')){
+ const status=panel.querySelector<HTMLElement>('[data-share-status]')!;
+ panel.querySelector('[data-copy-url]')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(panel.dataset.url??'');status.textContent='URLをコピーしました';}catch{const input=panel.querySelector<HTMLInputElement>('input')!;input.hidden=false;input.focus();input.select();status.textContent='表示されたURLをコピーしてください';}});
+ panel.querySelector('[data-print]')?.addEventListener('click',()=>window.print());
+ panel.querySelector('[data-download-csv]')?.addEventListener('click',()=>{const rows=JSON.parse(panel.dataset.rows??'[]') as unknown[][];const url=URL.createObjectURL(new Blob([csvText(rows)],{type:'text/csv;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=panel.dataset.filename??'uruoi.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status.textContent='CSVを保存しました';});
+}
+</script>
